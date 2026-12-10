@@ -609,9 +609,12 @@ export default function Projects() {
             <div className="cta-left-content">
               <span className="cta-badge">TƯ VẤN & KHẢO SÁT TẬN NƠI</span>
               <h2>Bạn Cần Giải Pháp Cửa Chuẩn Xác Cho Công Trình Của Mình?</h2>
-              <p>
+              <p className="cta-desktop-desc">
                 Đội ngũ kỹ thuật BOSS Đà Nẵng sẵn sàng đến trực tiếp công trình của bạn trong vòng 
                 <strong> 30 phút</strong> để khảo sát mặt bằng, đo đạc thông số và gửi báo giá tối ưu nhất.
+              </p>
+              <p className="cta-mobile-summary">
+                Khảo sát sau <strong>30 phút</strong> • Miễn phí 100% • Bảo hành đến 5 năm
               </p>
               <div className="cta-features-list">
                 <div className="cta-feat-item">
@@ -646,11 +649,13 @@ export default function Projects() {
                   className="btn-cta-zalo"
                 >
                   <MessageCircle size={18} />
-                  <span>Chat Zalo Nhận Báo Giá</span>
+                  <span className="cta-btn-label-desktop">Chat Zalo Nhận Báo Giá</span>
+                  <span className="cta-btn-label-mobile">Chat Zalo</span>
                 </a>
 
                 <Link to="/lien-he" className="btn-cta-contact">
-                  <span>Gửi Yêu Cầu Khảo Sát</span>
+                  <span className="cta-btn-label-desktop">Gửi Yêu Cầu Khảo Sát</span>
+                  <span className="cta-btn-label-mobile">Gửi Khảo Sát</span>
                   <ArrowUpRight size={18} />
                 </Link>
               </div>
