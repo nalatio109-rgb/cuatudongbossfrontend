@@ -29,7 +29,6 @@ import {
   safeSaveToLocalStorage
 } from "../utils/reviewStorage";
 import "./Admin.css";
-
 const DEFAULT_SAMPLE_REVIEWS = [
   {
     id: 1,
@@ -96,7 +95,6 @@ const DEFAULT_SAMPLE_REVIEWS = [
     createdAt: "2026-11-06T08:00:00.000Z"
   }
 ];
-
 const SUBCATEGORIES = {
   cuacuon: [
     "Cửa cuốn khe thoáng Đức",
@@ -128,7 +126,6 @@ const SUBCATEGORIES = {
     "Cửa kính cường lực"
   ]
 };
-
 export default function Admin() {
   const { currentUser, logout, isAdmin } = useAuth();
 
@@ -136,7 +133,6 @@ export default function Admin() {
   if (!currentUser || currentUser.email?.toLowerCase().trim() !== "admin@boss.vn") {
     return <Navigate to="/" replace />;
   }
-
   const [activeTab, setActiveTab] = useState("contacts");
   const [productSubTab, setProductSubTab] = useState("list"); // "list" | "editor"
   const [editingArticleCode, setEditingArticleCode] = useState(null);
@@ -639,7 +635,7 @@ export default function Admin() {
           try {
             localStorage.setItem("boss_cached_products", JSON.stringify(updated));
             window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-          } catch (e) {}
+          } catch (e) { }
           showToast("✨ Đã cập nhật thông tin sản phẩm thành công!");
         }
       } else {
@@ -656,7 +652,7 @@ export default function Admin() {
           try {
             localStorage.setItem("boss_cached_products", JSON.stringify(updated));
             window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-          } catch (e) {}
+          } catch (e) { }
           showToast("🎉 Thêm sản phẩm mới thành công!");
         }
       }
@@ -700,7 +696,7 @@ export default function Admin() {
             try {
               localStorage.setItem("boss_cached_products", JSON.stringify(updated));
               window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-            } catch (e) {}
+            } catch (e) { }
             return updated;
           });
           showToast("✨ Đã cập nhật thông tin sản phẩm thành công!");
@@ -720,7 +716,7 @@ export default function Admin() {
             try {
               localStorage.setItem("boss_cached_products", JSON.stringify(updated));
               window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-            } catch (e) {}
+            } catch (e) { }
             return updated;
           });
           showToast("🎉 Thêm sản phẩm mới thành công!");
@@ -747,7 +743,7 @@ export default function Admin() {
         try {
           localStorage.setItem("boss_cached_products", JSON.stringify(updated));
           window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-        } catch (e) {}
+        } catch (e) { }
         showToast("🗑️ Đã xóa sản phẩm thành công!");
       }
     } catch (err) {
@@ -1228,8 +1224,8 @@ export default function Admin() {
         shortSummary = plainText.length > 180 ? plainText.substring(0, 180) + "..." : plainText;
       }
 
-      const generatedSlug = newsForm.slug && newsForm.slug.trim() 
-        ? slugify(newsForm.slug.trim()) 
+      const generatedSlug = newsForm.slug && newsForm.slug.trim()
+        ? slugify(newsForm.slug.trim())
         : slugify(newsForm.title || "tin-tuc-boss");
 
       const tempId = editingNews ? (editingNews._id || editingNews.id) : `news-${Date.now()}`;
@@ -2757,8 +2753,8 @@ export default function Admin() {
                       className="admin-search-input"
                     />
                   </div>
-                  <button 
-                    className="btn-add-new" 
+                  <button
+                    className="btn-add-new"
                     onClick={showProjectForm && !editingProject ? () => { setShowProjectForm(false); setEditingProject(null); } : handleOpenAddProject}
                     style={showProjectForm && !editingProject ? { background: "rgba(239, 68, 68, 0.2)", color: "#f87171", border: "1px solid rgba(239, 68, 68, 0.4)" } : {}}
                   >
@@ -2793,8 +2789,8 @@ export default function Admin() {
                         )}
                       </h3>
                       <p className="inline-form-desc">
-                        {editingProject 
-                          ? "Cập nhật thông tin chi tiết, địa điểm và danh sách hình ảnh thực tế của công trình bên dưới." 
+                        {editingProject
+                          ? "Cập nhật thông tin chi tiết, địa điểm và danh sách hình ảnh thực tế của công trình bên dưới."
                           : "Nhập thông tin công trình, tải lên nhiều hình ảnh để hiển thị công trình thực tế trên website."}
                       </p>
                     </div>
@@ -3072,8 +3068,8 @@ export default function Admin() {
                     <RotateCcw size={14} className={seedingServices ? "spin" : ""} />
                     {seedingServices ? "Đang nạp..." : "Nạp 8 Dịch Vụ Mẫu"}
                   </button>
-                  <button 
-                    className="btn-add-new" 
+                  <button
+                    className="btn-add-new"
                     onClick={showServiceForm && !editingService ? () => { setShowServiceForm(false); setEditingService(null); } : handleOpenAddService}
                     style={showServiceForm && !editingService ? { background: "rgba(239, 68, 68, 0.2)", color: "#f87171", border: "1px solid rgba(239, 68, 68, 0.4)" } : {}}
                   >
@@ -3108,8 +3104,8 @@ export default function Admin() {
                         )}
                       </h3>
                       <p className="inline-form-desc">
-                        {editingService 
-                          ? "Cập nhật tiêu đề, mô tả và bài viết giới thiệu quy trình dịch vụ chi tiết bên dưới." 
+                        {editingService
+                          ? "Cập nhật tiêu đề, mô tả và bài viết giới thiệu quy trình dịch vụ chi tiết bên dưới."
                           : "Nhập thông tin dịch vụ, thứ tự ưu tiên và soạn bài viết giới thiệu dịch vụ chuyên nghiệp."}
                       </p>
                     </div>
@@ -3317,139 +3313,139 @@ export default function Admin() {
               {/* BẢNG DESKTOP */}
               <div className="admin-table-scroll-wrapper">
                 <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th style={{ width: "45px" }}>STT</th>
-                    <th style={{ width: "210px" }}>Khách Hàng</th>
-                    <th style={{ width: "115px" }}>Đánh Giá</th>
-                    <th style={{ width: "170px" }}>Khu Vực / Dự Án</th>
-                    <th>Nội Dung Nhận Xét</th>
-                    <th style={{ width: "120px" }}>Tệp Đính Kèm</th>
-                    <th style={{ width: "105px" }}>Ngày Gửi</th>
-                    <th style={{ width: "85px", textAlign: "center" }}>Hành Động</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredReviews.length > 0 ? (
-                    filteredReviews.map((item, idx) => (
-                      <tr key={item._id || item.id || idx}>
-                        <td>{idx + 1}</td>
-                        <td>
-                          <div className="admin-review-user-cell">
-                            <div
-                              className="admin-review-avatar"
-                              style={{ background: item.color || "#07522f" }}
-                            >
-                              {item.avatar || (item.name ? item.name[0].toUpperCase() : "K")}
-                            </div>
-                            <div className="admin-review-user-info">
-                              <strong>{item.name}</strong>
-                              {item.email && <span className="review-user-email">{item.email}</span>}
-                              {item.verified && (
-                                <span className="admin-verified-tag">
-                                  <BadgeCheck size={11} /> Xác thực
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <div className="admin-star-rating-cell">
-                            <div className="admin-stars-row">
-                              {[...Array(Number(item.rating) || 5)].map((_, i) => (
-                                <Star key={i} size={13} fill="#f5bd20" color="#f5bd20" />
-                              ))}
-                            </div>
-                            <span className="rating-score-pill">{item.rating || 5}.0 ⭐</span>
-                          </div>
-                        </td>
-                        <td>
-                          <span className="admin-review-role">{item.role || "Khách hàng"}</span>
-                        </td>
-                        <td>
-                          <p className="admin-review-text-preview" title={item.text}>
-                            “{item.text}”
-                          </p>
-                        </td>
-                        <td>
-                          {(() => {
-                            const revVid = item.videoUrl || (item.mediaType === "video" ? item.mediaUrl : null);
-                            const revImgs = Array.isArray(item.images) && item.images.length > 0
-                              ? item.images
-                              : (item.mediaType === "image" && item.mediaUrl ? [item.mediaUrl] : []);
-
-                            if (!revVid && revImgs.length === 0) {
-                              return <span className="no-media-text">-</span>;
-                            }
-
-                            return (
+                  <thead>
+                    <tr>
+                      <th style={{ width: "45px" }}>STT</th>
+                      <th style={{ width: "210px" }}>Khách Hàng</th>
+                      <th style={{ width: "115px" }}>Đánh Giá</th>
+                      <th style={{ width: "170px" }}>Khu Vực / Dự Án</th>
+                      <th>Nội Dung Nhận Xét</th>
+                      <th style={{ width: "120px" }}>Tệp Đính Kèm</th>
+                      <th style={{ width: "105px" }}>Ngày Gửi</th>
+                      <th style={{ width: "85px", textAlign: "center" }}>Hành Động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredReviews.length > 0 ? (
+                      filteredReviews.map((item, idx) => (
+                        <tr key={item._id || item.id || idx}>
+                          <td>{idx + 1}</td>
+                          <td>
+                            <div className="admin-review-user-cell">
                               <div
-                                style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}
-                                onClick={() => setViewingReview(item)}
-                                title="Bấm để xem chi tiết video và ảnh"
+                                className="admin-review-avatar"
+                                style={{ background: item.color || "#07522f" }}
                               >
-                                {revVid && (
-                                  <button
-                                    type="button"
-                                    className="admin-media-thumb-btn"
-                                    style={{ padding: "3px 8px" }}
-                                  >
-                                    <VideoIcon size={12} /> Video
-                                  </button>
-                                )}
-                                {revImgs.length > 0 && (
-                                  <div className="admin-review-thumb-wrap">
-                                    <img src={revImgs[0]} alt="Ảnh thực tế" />
-                                    {revImgs.length > 1 && (
-                                      <span className="thumb-zoom-badge" style={{ fontSize: "9px", padding: "1px 3px" }}>
-                                        +{revImgs.length}
-                                      </span>
-                                    )}
-                                  </div>
+                                {item.avatar || (item.name ? item.name[0].toUpperCase() : "K")}
+                              </div>
+                              <div className="admin-review-user-info">
+                                <strong>{item.name}</strong>
+                                {item.email && <span className="review-user-email">{item.email}</span>}
+                                {item.verified && (
+                                  <span className="admin-verified-tag">
+                                    <BadgeCheck size={11} /> Xác thực
+                                  </span>
                                 )}
                               </div>
-                            );
-                          })()}
-                        </td>
-                        <td>
-                          <span className="admin-date-badge">
-                            {item.createdAt ? new Date(item.createdAt).toLocaleDateString("vi-VN") : "Mới đây"}
-                          </span>
-                        </td>
-                        <td style={{ textAlign: "center" }}>
-                          <div className="admin-actions-cell" style={{ justifyContent: "center" }}>
-                            {/* Nút Xem chi tiết */}
-                            <button
-                              type="button"
-                              className="btn-action-icon view"
-                              onClick={() => setViewingReview(item)}
-                              title="Xem chi tiết đầy đủ"
-                            >
-                              <Eye size={16} />
-                            </button>
-                            {/* CHỈ CÓ NÚT XÓA - KHÔNG CÓ NÚT SỬA */}
-                            <button
-                              type="button"
-                              className="btn-action-icon delete"
-                              onClick={() => handleDeleteReview(item._id || item.id)}
-                              title="Xóa đánh giá này khỏi hệ thống"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="admin-star-rating-cell">
+                              <div className="admin-stars-row">
+                                {[...Array(Number(item.rating) || 5)].map((_, i) => (
+                                  <Star key={i} size={13} fill="#f5bd20" color="#f5bd20" />
+                                ))}
+                              </div>
+                              <span className="rating-score-pill">{item.rating || 5}.0 ⭐</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="admin-review-role">{item.role || "Khách hàng"}</span>
+                          </td>
+                          <td>
+                            <p className="admin-review-text-preview" title={item.text}>
+                              “{item.text}”
+                            </p>
+                          </td>
+                          <td>
+                            {(() => {
+                              const revVid = item.videoUrl || (item.mediaType === "video" ? item.mediaUrl : null);
+                              const revImgs = Array.isArray(item.images) && item.images.length > 0
+                                ? item.images
+                                : (item.mediaType === "image" && item.mediaUrl ? [item.mediaUrl] : []);
+
+                              if (!revVid && revImgs.length === 0) {
+                                return <span className="no-media-text">-</span>;
+                              }
+
+                              return (
+                                <div
+                                  style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}
+                                  onClick={() => setViewingReview(item)}
+                                  title="Bấm để xem chi tiết video và ảnh"
+                                >
+                                  {revVid && (
+                                    <button
+                                      type="button"
+                                      className="admin-media-thumb-btn"
+                                      style={{ padding: "3px 8px" }}
+                                    >
+                                      <VideoIcon size={12} /> Video
+                                    </button>
+                                  )}
+                                  {revImgs.length > 0 && (
+                                    <div className="admin-review-thumb-wrap">
+                                      <img src={revImgs[0]} alt="Ảnh thực tế" />
+                                      {revImgs.length > 1 && (
+                                        <span className="thumb-zoom-badge" style={{ fontSize: "9px", padding: "1px 3px" }}>
+                                          +{revImgs.length}
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+                          </td>
+                          <td>
+                            <span className="admin-date-badge">
+                              {item.createdAt ? new Date(item.createdAt).toLocaleDateString("vi-VN") : "Mới đây"}
+                            </span>
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            <div className="admin-actions-cell" style={{ justifyContent: "center" }}>
+                              {/* Nút Xem chi tiết */}
+                              <button
+                                type="button"
+                                className="btn-action-icon view"
+                                onClick={() => setViewingReview(item)}
+                                title="Xem chi tiết đầy đủ"
+                              >
+                                <Eye size={16} />
+                              </button>
+                              {/* CHỈ CÓ NÚT XÓA - KHÔNG CÓ NÚT SỬA */}
+                              <button
+                                type="button"
+                                className="btn-action-icon delete"
+                                onClick={() => handleDeleteReview(item._id || item.id)}
+                                title="Xóa đánh giá này khỏi hệ thống"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="8" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
+                          <Star size={36} style={{ color: "#64748b", margin: "0 auto 10px", display: "block" }} />
+                          <h4 style={{ color: "#94a3b8" }}>Không tìm thấy đánh giá nào phù hợp</h4>
                         </td>
                       </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan="8" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
-                        <Star size={36} style={{ color: "#64748b", margin: "0 auto 10px", display: "block" }} />
-                        <h4 style={{ color: "#94a3b8" }}>Không tìm thấy đánh giá nào phù hợp</h4>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                    )}
+                  </tbody>
+                </table>
               </div>
 
               {/* DANH SÁCH THẺ MOBILE */}
