@@ -271,17 +271,43 @@ export default function Admin() {
     return src;
   };
 
+  const getServiceKey = (s) => (s && (s._id || s.id) ? String(s._id || s.id) : "");
+
+  const isMongoObjectId = (val) => typeof val === "string" && /^[0-9a-fA-F]{24}$/.test(val);
+
+  const normalizeServiceList = (list) =>
+    (Array.isArray(list) ? list : [])
+      .filter((item) => item && typeof item === "object")
+      .map((item, idx) => ({
+        ...item,
+        _id: item._id || (item.id != null ? `default_svc_${item.id}` : `local_svc_${Date.now()}_${idx}`),
+      }));
+
+  const sortServicesByOrder = (list) =>
+    [...(Array.isArray(list) ? list : [])].sort(
+      (a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0)
+    );
+
+  const syncServicesState = (nextList) => {
+    const sorted = sortServicesByOrder(normalizeServiceList(nextList));
+    setServices(sorted);
+    localStorage.setItem("boss_admin_services", JSON.stringify(sorted));
+    window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: sorted }));
+    return sorted;
+  };
+
   // Fetch all data from MongoDB Backend
   const fetchData = async () => {
     setLoading(true);
     try {
+      const backendBase = import.meta.env.VITE_API_URL || "";
       const [resC, resP, resPr, resN, resS, resR] = await Promise.all([
-        fetch(`${import.meta.env.VITE_API_URL}/api/contacts`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/products`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/projects`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/news`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/services`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/reviews`).catch(() => null)
+        fetch(`${backendBase}/api/contacts`).catch(() => null),
+        fetch(`${backendBase}/api/products`).catch(() => null),
+        fetch(`${backendBase}/api/projects`).catch(() => null),
+        fetch(`${backendBase}/api/news`).catch(() => null),
+        fetch(`${backendBase}/api/services`).catch(() => null),
+        fetch(`${backendBase}/api/reviews`).catch(() => null)
       ]);
 
       const dataC = resC && resC.ok ? await resC.json().catch(() => null) : null;
@@ -425,9 +451,21 @@ export default function Admin() {
       }
 
       let loadedServices = [];
-      if (dataS && dataS.success && Array.isArray(dataS.data) && dataS.data.length > 0) {
-        loadedServices = dataS.data;
-      } else {
+      if (dataS && dataS.success && Array.isArray(dataS.data)) {
+        if (dataS.data.length > 0) {
+          loadedServices = dataS.data;
+        } else {
+          // Backend DB rỗng -> seed ngay và lấy lại danh sách có _id từ MongoDB
+          try {
+            const seedRes = await fetch(`${backendBase}/api/services/seed`, { method: "POST" });
+            const seedData = seedRes.ok ? await seedRes.json().catch(() => null) : null;
+            if (seedData && seedData.success && Array.isArray(seedData.data) && seedData.data.length > 0) {
+              loadedServices = seedData.data;
+            }
+          } catch (_) { }
+        }
+      }
+      if (loadedServices.length === 0) {
         const local = localStorage.getItem("boss_admin_services");
         if (local) {
           try {
@@ -441,9 +479,7 @@ export default function Admin() {
           loadedServices = DEFAULT_SAMPLE_SERVICES;
         }
       }
-      setServices(loadedServices);
-      localStorage.setItem("boss_admin_services", JSON.stringify(loadedServices));
-      window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: loadedServices }));
+      syncServicesState(loadedServices);
 
       // Reviews: Hybrid IndexedDB + MongoDB backend + localStorage fallback với Smart Merge
       let loadedReviews = [];
@@ -474,14 +510,6 @@ export default function Admin() {
       setReviews(loadedReviews);
       saveReviewsToIndexedDB(loadedReviews);
       safeSaveToLocalStorage(loadedReviews);
-
-      // Auto-sync with backend if backend DB is empty
-      if (dataS && dataS.success && Array.isArray(dataS.data) && dataS.data.length === 0) {
-        try {
-          fetch(`${import.meta.env.VITE_API_URL}/api/services/seed`, { method: "POST" })
-            .catch(() => { });
-        } catch (_) { }
-      }
     } catch (err) {
       console.error("Admin Fetch Error:", err);
       showToast("❌ Lỗi khi kết nối máy chủ");
@@ -1461,19 +1489,29 @@ export default function Admin() {
   const [seedingServices, setSeedingServices] = useState(false);
 
   const handleSeedDefaultServices = async (silent = false) => {
-    if (!silent && !window.confirm("Bạn có muốn nạp 8 dịch vụ tiêu chuẩn vào hệ thống Admin không?")) return;
+    const shouldReset = !silent && services.length > 0;
+    if (
+      !silent &&
+      !window.confirm(
+        shouldReset
+          ? "Bạn có muốn khôi phục danh sách về đúng 8 dịch vụ mẫu chuẩn không? (Dữ liệu dịch vụ hiện tại sẽ được đặt lại theo 8 mẫu chuẩn)"
+          : "Bạn có muốn nạp 8 dịch vụ tiêu chuẩn vào hệ thống Admin không?"
+      )
+    ) {
+      return;
+    }
     setSeedingServices(true);
     try {
-      const backendBase = import.meta.env.VITE_API_URL || '';
-      let res = await fetch(`${backendBase}/api/services/seed`, { method: "POST" });
-      let data = await res.json().catch(() => null);
+      const backendBase = import.meta.env.VITE_API_URL || "";
+      const seedUrl = shouldReset
+        ? `${backendBase}/api/services/seed?reset=true`
+        : `${backendBase}/api/services/seed`;
+      const res = await fetch(seedUrl, { method: "POST" });
+      const data = await res.json().catch(() => null);
 
-      if (data && data.success && Array.isArray(data.data) && data.data.length > 0) {
-        setServices(data.data);
-        localStorage.setItem("boss_admin_services", JSON.stringify(data.data));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: data.data }));
-        if (!silent) showToast("✨ Đã nạp thành công 8 dịch vụ vào hệ thống!");
-        setSeedingServices(false);
+      if (res.ok && data && data.success && Array.isArray(data.data) && data.data.length > 0) {
+        syncServicesState(data.data);
+        if (!silent) showToast("✨ Đã nạp thành công 8 dịch vụ mẫu chuẩn vào hệ thống!");
         return;
       }
 
@@ -1481,13 +1519,14 @@ export default function Admin() {
       const createdServices = [];
       for (const item of DEFAULT_SAMPLE_SERVICES) {
         try {
+          const { id, _id, ...cleanItem } = item;
           const postRes = await fetch(`${backendBase}/api/services`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(item)
+            body: JSON.stringify(cleanItem)
           });
-          const postData = await postRes.json();
-          if (postData.success && postData.data) {
+          const postData = await postRes.json().catch(() => null);
+          if (postRes.ok && postData?.success && postData.data) {
             createdServices.push(postData.data);
           }
         } catch (e) {
@@ -1496,24 +1535,16 @@ export default function Admin() {
       }
 
       if (createdServices.length > 0) {
-        setServices(createdServices);
-        localStorage.setItem("boss_admin_services", JSON.stringify(createdServices));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: createdServices }));
+        syncServicesState(createdServices);
         if (!silent) showToast(`✨ Đã nạp ${createdServices.length} dịch vụ vào cơ sở dữ liệu!`);
       } else {
-        const localServices = DEFAULT_SAMPLE_SERVICES.map((s, idx) => ({ ...s, _id: `seed_${Date.now()}_${idx}` }));
-        setServices(localServices);
-        localStorage.setItem("boss_admin_services", JSON.stringify(localServices));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: localServices }));
-        if (!silent) showToast("✨ Đã nạp 8 dịch vụ tiêu chuẩn vào Admin!");
+        syncServicesState(DEFAULT_SAMPLE_SERVICES);
+        if (!silent) showToast("✨ Đã nạp 8 dịch vụ tiêu chuẩn vào bộ nhớ cục bộ!");
       }
     } catch (err) {
       console.error("Seed services error:", err);
-      const localServices = DEFAULT_SAMPLE_SERVICES.map((s, idx) => ({ ...s, _id: `seed_${Date.now()}_${idx}` }));
-      setServices(localServices);
-      localStorage.setItem("boss_admin_services", JSON.stringify(localServices));
-      window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: localServices }));
-      if (!silent) showToast("✨ Đã nạp 8 dịch vụ tiêu chuẩn vào Admin!");
+      syncServicesState(DEFAULT_SAMPLE_SERVICES);
+      if (!silent) showToast("✨ Đã nạp 8 dịch vụ tiêu chuẩn vào bộ nhớ cục bộ!");
     } finally {
       setSeedingServices(false);
     }
@@ -1521,87 +1552,145 @@ export default function Admin() {
 
   const handleServiceSubmit = async (e, directContent) => {
     if (e && e.preventDefault) e.preventDefault();
-    const finalForm = {
-      ...serviceForm,
-      content: typeof directContent === "string" ? directContent : serviceForm.content
+    const backendBase = import.meta.env.VITE_API_URL || "";
+    const { _id, id, __v, createdAt, updatedAt, ...restForm } = serviceForm;
+    const cleanPayload = {
+      ...restForm,
+      title: (restForm.title || "").trim(),
+      date: (restForm.date || "").trim() || new Date().toLocaleDateString("vi-VN"),
+      img: (restForm.img || "").trim() || "/service_repair_247.png",
+      desc: restForm.desc || "",
+      content: typeof directContent === "string" ? directContent : (restForm.content || ""),
+      order: Number.isFinite(Number(restForm.order)) ? Number(restForm.order) : 0,
+      phone: (restForm.phone || "").trim() || "0904.678.323"
     };
+
+    if (!cleanPayload.title) {
+      showToast("⚠️ Vui lòng nhập tiêu đề dịch vụ!");
+      return;
+    }
+
+    const editKey = editingService ? getServiceKey(editingService) : "";
+
     try {
-      let res, data;
       if (editingService) {
-        res = await fetch(`${import.meta.env.VITE_API_URL}/api/services/${editingService._id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(finalForm)
-        });
-        data = await res.json();
-        if (data.success) {
-          const updated = services.map(s => s._id === editingService._id ? data.data : s);
-          setServices(updated);
-          localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-          window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
-          showToast("✨ Đã cập nhật dịch vụ thành công!");
+        let savedItem = null;
+
+        if (isMongoObjectId(editKey)) {
+          const res = await fetch(`${backendBase}/api/services/${editKey}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cleanPayload)
+          });
+          const data = await res.json().catch(() => null);
+
+          if (res.ok && data?.success && data?.data) {
+            savedItem = data.data;
+          } else if (res.status === 404) {
+            // Bản ghi không còn trên MongoDB -> tạo mới trên backend để đồng bộ
+            const createRes = await fetch(`${backendBase}/api/services`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(cleanPayload)
+            });
+            const createData = await createRes.json().catch(() => null);
+            if (!createRes.ok || !createData?.success || !createData?.data) {
+              showToast(`❌ ${createData?.message || "Không thể lưu cập nhật dịch vụ"}`);
+              return;
+            }
+            savedItem = createData.data;
+          } else {
+            showToast(`❌ ${data?.message || "Lỗi khi cập nhật dịch vụ"}`);
+            return;
+          }
+        } else {
+          // Đang sửa bản ghi mẫu/local chưa có ObjectId -> đẩy lên backend tạo bản ghi thật
+          const createRes = await fetch(`${backendBase}/api/services`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cleanPayload)
+          });
+          const createData = await createRes.json().catch(() => null);
+          if (!createRes.ok || !createData?.success || !createData?.data) {
+            showToast(`❌ ${createData?.message || "Không thể lưu dịch vụ lên máy chủ"}`);
+            return;
+          }
+          savedItem = createData.data;
         }
+
+        const updated = services.map((s) => (editKey && getServiceKey(s) === editKey ? savedItem : s));
+        syncServicesState(updated);
+        setShowServiceForm(false);
+        setEditingService(null);
+        showToast("✨ Đã cập nhật dịch vụ thành công!");
       } else {
-        res = await fetch(`${import.meta.env.VITE_API_URL}/api/services`, {
+        const res = await fetch(`${backendBase}/api/services`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(finalForm)
+          body: JSON.stringify(cleanPayload)
         });
-        data = await res.json();
-        if (data.success) {
-          const updated = [...services, data.data];
-          setServices(updated);
-          localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-          window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
-          showToast("🎉 Thêm dịch vụ mới thành công!");
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.success || !data?.data) {
+          showToast(`❌ ${data?.message || "Không thể thêm dịch vụ mới"}`);
+          return;
         }
+        syncServicesState([...services, data.data]);
+        setShowServiceForm(false);
+        setEditingService(null);
+        showToast("🎉 Thêm dịch vụ mới thành công!");
       }
-
-      setShowServiceForm(false);
-      setEditingService(null);
     } catch (err) {
       console.error("Service Submit Error:", err);
-      // Fallback local save
+      // Fallback local save khi mất kết nối / lỗi mạng
       if (editingService) {
-        const updated = services.map(s => s._id === editingService._id ? { ...finalForm, _id: editingService._id } : s);
-        setServices(updated);
-        localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
+        const fallbackId = editKey || `local_svc_${Date.now()}`;
+        const updated = services.map((s) =>
+          editKey && getServiceKey(s) === editKey
+            ? { ...cleanPayload, _id: fallbackId }
+            : s
+        );
+        syncServicesState(updated);
         setShowServiceForm(false);
         setEditingService(null);
-        showToast("✨ Đã lưu cập nhật dịch vụ vào hệ thống!");
+        showToast("⚠️ Không kết nối được máy chủ, đã lưu tạm cập nhật vào trình duyệt!");
       } else {
-        const newLocal = { ...finalForm, _id: `local_svc_${Date.now()}` };
-        const updated = [...services, newLocal];
-        setServices(updated);
-        localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
+        const newLocal = { ...cleanPayload, _id: `local_svc_${Date.now()}` };
+        syncServicesState([...services, newLocal]);
         setShowServiceForm(false);
         setEditingService(null);
-        showToast("🎉 Đã lưu dịch vụ mới vào hệ thống!");
+        showToast("⚠️ Không kết nối được máy chủ, đã lưu tạm dịch vụ mới vào trình duyệt!");
       }
     }
   };
 
-  const handleDeleteService = async (id) => {
+  const handleDeleteService = async (serviceOrId) => {
+    const targetId = typeof serviceOrId === "object" && serviceOrId !== null
+      ? getServiceKey(serviceOrId)
+      : String(serviceOrId || "");
+    if (!targetId) {
+      showToast("❌ Không xác định được ID dịch vụ cần xóa!");
+      return;
+    }
     if (!window.confirm("Bạn có chắc chắn muốn xóa dịch vụ này khỏi hệ thống?")) return;
+
+    const backendBase = import.meta.env.VITE_API_URL || "";
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/services/${id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (data.success) {
-        const updated = services.filter(s => s._id !== id);
-        setServices(updated);
-        localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
-        showToast("🗑️ Đã xóa dịch vụ thành công!");
+      if (isMongoObjectId(targetId)) {
+        const res = await fetch(`${backendBase}/api/services/${targetId}`, { method: "DELETE" });
+        const data = await res.json().catch(() => null);
+        if (!res.ok && res.status !== 404) {
+          showToast(`❌ ${data?.message || "Không thể xóa dịch vụ trên máy chủ"}`);
+          return;
+        }
       }
+      const updated = services.filter((s) => getServiceKey(s) !== targetId);
+      syncServicesState(updated);
+      showToast("🗑️ Đã xóa dịch vụ thành công!");
     } catch (err) {
       console.error("Delete service error:", err);
-      const updated = services.filter(s => s._id !== id);
-      setServices(updated);
-      localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
-      showToast("🗑️ Đã xóa dịch vụ khỏi hệ thống!");
+      const updated = services.filter((s) => getServiceKey(s) !== targetId);
+      syncServicesState(updated);
+      showToast("⚠️ Không kết nối được máy chủ, đã xóa dịch vụ khỏi danh sách hiển thị!");
     }
   };
 
@@ -3101,7 +3190,7 @@ export default function Admin() {
                             </button>
                             <button
                               className="btn-action-icon delete"
-                              onClick={() => handleDeleteService(s._id)}
+                              onClick={() => handleDeleteService(s)}
                               title="Xóa dịch vụ"
                             >
                               <Trash2 size={16} />
