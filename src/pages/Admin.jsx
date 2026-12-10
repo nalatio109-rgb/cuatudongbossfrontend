@@ -137,7 +137,6 @@ export default function Admin() {
   const [productSubTab, setProductSubTab] = useState("list"); // "list" | "editor"
   const [editingArticleCode, setEditingArticleCode] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   // Data states
   const [contacts, setContacts] = useState([]);
   const [products, setProducts] = useState([]);
@@ -147,7 +146,6 @@ export default function Admin() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
-
   // Search states
   const [productSearch, setProductSearch] = useState("");
   const [projectSearch, setProjectSearch] = useState("");
@@ -158,19 +156,15 @@ export default function Admin() {
   const [contactFilter, setContactFilter] = useState("all"); // "all" | "service" | "product"
   const [reviewRatingFilter, setReviewRatingFilter] = useState("all"); // "all" | "5" | "4" | "3" | "has_media"
   const [viewingReview, setViewingReview] = useState(null); // Modal chỉ xem chi tiết (không sửa)
-
   // Modals state
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null); // null = add, object = edit
-
   const [showProjectForm, setShowProjectForm] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const projectFormRef = useRef(null);
-
   const [showNewsForm, setShowNewsForm] = useState(false);
   const [editingNews, setEditingNews] = useState(null);
   const newsFormRef = useRef(null);
-
   const [showServiceForm, setShowServiceForm] = useState(false);
   const [editingService, setEditingService] = useState(null);
   const serviceFormRef = useRef(null);
@@ -213,7 +207,6 @@ export default function Admin() {
     content: "",
     author: "BOSS Đà Nẵng"
   };
-
   const initialServiceState = {
     title: "",
     date: new Date().toLocaleDateString("vi-VN"),
@@ -223,7 +216,6 @@ export default function Admin() {
     order: 0,
     phone: "0904.678.323"
   };
-
   const [productForm, setProductForm] = useState(initialProductState);
   const [isCustomSubCategory, setIsCustomSubCategory] = useState(false);
   const [projectForm, setProjectForm] = useState(initialProjectState);
@@ -270,7 +262,6 @@ export default function Admin() {
   const getServiceKey = (s) => (s && (s._id || s.id) ? String(s._id || s.id) : "");
 
   const isMongoObjectId = (val) => typeof val === "string" && /^[0-9a-fA-F]{24}$/.test(val);
-
   const normalizeServiceList = (list) =>
     (Array.isArray(list) ? list : [])
       .filter((item) => item && typeof item === "object")
@@ -305,7 +296,6 @@ export default function Admin() {
         fetch(`${backendBase}/api/services`).catch(() => null),
         fetch(`${backendBase}/api/reviews`).catch(() => null)
       ]);
-
       const dataC = resC && resC.ok ? await resC.json().catch(() => null) : null;
       const dataP = resP && resP.ok ? await resP.json().catch(() => null) : null;
       const dataPr = resPr && resPr.ok ? await resPr.json().catch(() => null) : null;
@@ -329,7 +319,6 @@ export default function Admin() {
           if (Array.isArray(parsed)) localProjects = parsed.filter(p => p && typeof p === 'object');
         }
       } catch (_) { }
-
       if (dataPr && dataPr.success && Array.isArray(dataPr.data) && dataPr.data.length > 0) {
         const validApi = dataPr.data.filter(p => p && typeof p === 'object');
         // Hợp nhất dữ liệu API với localStorage để luôn bảo lưu bài viết người dùng đã lưu
@@ -345,7 +334,6 @@ export default function Admin() {
             if (apiTitle && lpTitle && apiTitle === lpTitle) return true;
             return false;
           });
-
           if (localMatch) {
             return {
               ...apiP,
