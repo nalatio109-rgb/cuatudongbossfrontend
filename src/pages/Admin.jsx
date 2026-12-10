@@ -47,7 +47,7 @@ const DEFAULT_SAMPLE_REVIEWS = [
   {
     id: 2,
     name: "Chị Trần Thị Lan",
-    email: "lan.tran@gmail.com",
+    email: "lan.123@gmail.com",
     role: "",
     avatar: "L",
     rating: 5,
@@ -380,7 +380,6 @@ export default function Admin() {
           if (Array.isArray(parsed)) localNews = parsed.filter(n => n && typeof n === 'object');
         }
       } catch (_) { }
-
       if (dataN && dataN.success && Array.isArray(dataN.data) && dataN.data.length > 0) {
         const validApi = dataN.data.filter(n => n && typeof n === 'object');
         const mergedNews = validApi.map((apiN) => {
@@ -407,7 +406,6 @@ export default function Admin() {
           }
           return apiN;
         });
-
         localNews.forEach((ln) => {
           if (!ln) return;
           const lnId = String(ln._id || ln.id || '').trim();
@@ -422,7 +420,6 @@ export default function Admin() {
           });
           if (!exists) mergedNews.push(ln);
         });
-
         mergedNews.sort(sortByNewest);
         setNews(mergedNews);
         localStorage.setItem("boss_admin_news", JSON.stringify(mergedNews));
@@ -433,7 +430,6 @@ export default function Admin() {
         const sortedNews = [...dataN.data].sort(sortByNewest);
         setNews(sortedNews);
       }
-
       let loadedServices = [];
       if (dataS && dataS.success && Array.isArray(dataS.data)) {
         if (dataS.data.length > 0) {
@@ -464,7 +460,6 @@ export default function Admin() {
         }
       }
       syncServicesState(loadedServices);
-
       // Reviews: Hybrid IndexedDB + MongoDB backend + localStorage fallback với Smart Merge
       let loadedReviews = [];
       const idbReviews = await getReviewsFromIndexedDB().catch(() => []);
@@ -480,7 +475,6 @@ export default function Admin() {
           }
         }
       }
-
       if (dataR && dataR.success && Array.isArray(dataR.data) && dataR.data.length > 0) {
         const backendReviews = dataR.data.map(item => ({ ...item, id: item._id || item.id }));
         // Giữ lại các đánh giá mới của khách ở local/IndexedDB mà backend chưa có (chống ghi đè mất đánh giá mới)
@@ -501,7 +495,6 @@ export default function Admin() {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     document.body.classList.add("admin-mode");
     return () => {
@@ -511,7 +504,6 @@ export default function Admin() {
 
   useEffect(() => {
     fetchData();
-
     // Lắng nghe sự kiện đồng bộ đánh giá từ trang chủ (khi khách hàng gửi review mới)
     const handleSyncReviews = (e) => {
       if (e.detail && Array.isArray(e.detail)) {
@@ -542,7 +534,6 @@ export default function Admin() {
       showToast("❌ Lỗi khi cập nhật trạng thái");
     }
   };
-
   const handleDeleteContact = async (id) => {
     if (!window.confirm("Bạn có chắc chắn muốn xóa yêu cầu tư vấn này?")) return;
     try {
